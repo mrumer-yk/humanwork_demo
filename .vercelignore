@@ -1,0 +1,10 @@
+__pycache__/
+data/
+static/
+humwork_static/
+*.csv
+*.sqlite
+test_*.py
+yc-*.md
+walkthrough-script.md
+case-study.md

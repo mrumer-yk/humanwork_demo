@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Humwork Agent Handoff Chat</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">H</div>
+          <div>
+            <p class="eyebrow">Human expert escalation for AI agents</p>
+            <h1>Humwork Handoff Console</h1>
+          </div>
+          <p class="subhead">
+            A production-style workspace for agent attempts, privacy-gated routing, expert context,
+            and agent recovery.
+          </p>
+        </div>
+        <div class="status-strip" aria-label="System status">
+          <span class="status-pill" id="model-status">Checking model</span>
+          <span class="status-pill good">Secret scan on</span>
+          <span class="status-pill" id="expert-count-pill">20 experts</span>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="Run metrics">
+        <article class="metric-card">
+          <span>Escalation mode</span>
+          <strong>Quality gated</strong>
+        </article>
+        <article class="metric-card">
+          <span>Expert pool</span>
+          <strong id="expert-count-metric">20</strong>
+        </article>
+        <article class="metric-card">
+          <span>Privacy posture</span>
+          <strong>No raw secrets</strong>
+        </article>
+        <article class="metric-card">
+          <span>Current run</span>
+          <strong id="run-result-metric">Ready</strong>
+        </article>
+      </section>
+
+      <main class="workspace">
+        <section class="chat-card" aria-label="Agent chat">
+          <div class="chat-card-header">
+            <div>
+              <span class="section-label">Chat</span>
+              <strong>Live agent run</strong>
+            </div>
+            <div class="header-actions">
+              <button id="load-sample" class="ghost-button" type="button">Load test case</button>
+              <button id="clear-chat" class="ghost-button" type="button" title="Clear chat" aria-label="Clear chat">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="live-chat" class="chat-window" aria-live="polite"></div>
+
+          <form id="chat-form" class="composer">
+            <textarea
+              id="live-prompt"
+              rows="4"
+              autocomplete="off"
+              spellcheck="true"
+              placeholder="Paste the stuck task, logs, or customer context here..."
+            ></textarea>
+            <div class="composer-footer">
+              <span id="input-hint">Privacy gate ready.</span>
+              <button id="send-live-agent" class="primary-button" type="submit">Send</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="handoff-rail" aria-label="Handoff status">
+          <section class="rail-card active-card">
+            <span class="section-label">State</span>
+            <strong id="handoff-state">Ready</strong>
+            <p id="state-detail">Agent attempt first. Expert handoff when confidence drops.</p>
+          </section>
+
+          <section class="rail-card">
+            <span class="section-label">Run Timeline</span>
+            <ol id="run-timeline" class="run-timeline">
+              <li data-step="attempt"><span></span>Model attempt</li>
+              <li data-step="quality"><span></span>Quality gate</li>
+              <li data-step="redaction"><span></span>Redaction</li>
+              <li data-step="routing"><span></span>Expert routing</li>
+              <li data-step="resolution"><span></span>Resolution</li>
+            </ol>
+          </section>
+
+          <section class="rail-card">
+            <span class="section-label">Privacy Gate</span>
+            <div id="handoff-redactions" class="chip-row">
+              <span class="chip">waiting</span>
+            </div>
+          </section>
+
+          <section class="rail-card">
+            <span class="section-label">Expert Selected</span>
+            <div id="selected-expert" class="selected-expert muted">
+              No handoff yet.
+            </div>
+          </section>
+
+          <section class="rail-card">
+            <span class="section-label">Routing</span>
+            <div id="expert-search" class="expert-search">
+              <p class="muted">20 experts available. No active search.</p>
+            </div>
+          </section>
+
+          <section class="rail-card">
+            <span class="section-label">Expert Packet</span>
+            <div id="expert-packet" class="expert-packet muted">
+              The redacted handoff packet appears here after escalation.
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <section class="handoff-map" aria-label="Handoff explanation">
+        <div class="map-header">
+          <span class="section-label">System Design</span>
+          <h2>How the handoff works</h2>
+          <p>
+            The agent gets one live attempt. If the quality gate sees risk, repeated failure,
+            uncertainty, or sensitive context, only a redacted packet is routed to the expert.
+          </p>
+        </div>
+
+        <div class="map-grid">
+          <article class="map-card">
+            <div class="map-title">
+              <span class="map-index">01</span>
+              <div>
+                <strong>Privacy gate before handoff</strong>
+                <p>No raw secrets cross into expert routing.</p>
+              </div>
+            </div>
+            <div class="flow-diagram">
+              <div class="flow-node input-node">
+                <strong>Raw chat</strong>
+                <span>Task, logs, customer context</span>
+              </div>
+              <div class="flow-arrow">Scan</div>
+              <div class="flow-node redaction-node">
+                <strong>Detector</strong>
+                <span>Email, token, bare credential, phone, payment ID</span>
+              </div>
+              <div class="flow-arrow">Replace</div>
+              <div class="flow-node safe-node">
+                <strong>Safe packet</strong>
+                <span>[REDACTED_EMAIL], [REDACTED_LONG_SECRET]</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="map-card">
+            <div class="map-title">
+              <span class="map-index">02</span>
+              <div>
+                <strong>Expert handoff path</strong>
+                <p>Routing chooses the specialist most likely to unblock the agent.</p>
+              </div>
+            </div>
+            <div class="handoff-diagram">
+              <div class="lane-card">Model attempt</div>
+              <div class="lane-card">Quality gate</div>
+              <div class="lane-card">20 expert search</div>
+              <div class="lane-card active">Best expert joins</div>
+              <div class="lane-card done">Agent completes</div>
+            </div>
+          </article>
+
+          <article class="map-card wide-card">
+            <div class="map-title">
+              <span class="map-index">03</span>
+              <div>
+                <strong>What the expert sees</strong>
+                <p>A compact packet with the useful context, not the private data.</p>
+              </div>
+            </div>
+            <div class="packet-preview">
+              <div>
+                <span>Redacted request</span>
+                <strong>Original task with sensitive fields replaced</strong>
+              </div>
+              <div>
+                <span>Agent attempt</span>
+                <strong>What the model tried and why it may be stuck</strong>
+              </div>
+              <div>
+                <span>Routing facts</span>
+                <strong>Domain, urgency, skills, stuck reason, quality checks</strong>
+              </div>
+              <div>
+                <span>Expert task</span>
+                <strong>Give the missing decision so the agent can finish</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

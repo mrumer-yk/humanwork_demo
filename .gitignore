@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/*.sqlite
+data/*.sqlite-*
+server.log
+server.err
+.env
+.env.*
+.vercel/
+node_modules/
